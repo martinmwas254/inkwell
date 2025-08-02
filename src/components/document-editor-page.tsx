@@ -22,6 +22,7 @@ import {
   FileText,
   FileDown,
   Pencil,
+  User,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -44,6 +45,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "./ui/tooltip";
+import Link from 'next/link';
 
 
 export function DocumentEditorPage() {
@@ -351,6 +353,11 @@ export function DocumentEditorPage() {
               </DropdownMenu>
 
               <ThemeToggle />
+              <Link href="/profile">
+                <Button variant="ghost" size="icon">
+                  <User />
+                </Button>
+              </Link>
             </header>
             <div className="flex-1 p-4 bg-muted/20">
               <Textarea
