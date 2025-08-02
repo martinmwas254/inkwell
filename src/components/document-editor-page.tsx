@@ -21,6 +21,7 @@ import {
   Feather,
   FileText,
   FileDown,
+  Pencil,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -34,6 +35,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "./ui/tooltip";
 
 
@@ -44,6 +53,8 @@ export function DocumentEditorPage() {
   const [editorContent, setEditorContent] = useState("");
   const [selectedText, setSelectedText] = useState("");
   const [isAiLoading, startAiTransition] = useTransition();
+  const [renamingDoc, setRenamingDoc] = useState<Document | null>(null);
+  const [newTitle, setNewTitle] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
 
@@ -139,9 +150,25 @@ export function DocumentEditorPage() {
   const handleDeleteDocument = (id: string) => {
     setDocuments((prev) => prev.filter((doc) => doc.id !== id));
     if (activeDocumentId === id) {
-      setActiveDocumentId(documents.length > 1 ? documents[1].id : null);
+      setActiveDocumentId(documents.length > 1 ? documents.filter(d => d.id !== id)[0].id : null);
     }
   };
+
+  const handleOpenRenameDialog = (doc: Document) => {
+    setRenamingDoc(doc);
+    setNewTitle(doc.title);
+  };
+
+  const handleRenameDocument = () => {
+    if (!renamingDoc || !newTitle.trim()) return;
+    setDocuments(docs => docs.map(d => d.id === renamingDoc.id ? {...d, title: newTitle.trim()} : d));
+    setRenamingDoc(null);
+    setNewTitle("");
+    toast({
+      title: "Success",
+      description: "Document renamed.",
+    });
+  }
 
   const handleExport = (format: "txt" | "md") => {
     if (!activeDocumentId) return;
@@ -229,30 +256,51 @@ export function DocumentEditorPage() {
               >
                 <CardContent className="p-3 flex justify-between items-center">
                   <div>
-                    <p className="font-semibold truncate max-w-48">{doc.title}</p>
+                    <p className="font-semibold truncate max-w-40">{doc.title}</p>
                     <p className="text-xs text-muted-foreground">
                       {format(new Date(doc.createdAt), "MMM d, yyyy")}
                     </p>
                   </div>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteDocument(doc.id);
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Delete document</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <div className="flex items-center">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenRenameDialog(doc);
+                            }}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Rename document</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteDocument(doc.id);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Delete document</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
                 </CardContent>
               </Card>
             ))}
@@ -337,6 +385,32 @@ export function DocumentEditorPage() {
           </div>
         )}
       </main>
+
+       <Dialog open={!!renamingDoc} onOpenChange={(isOpen) => !isOpen && setRenamingDoc(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename Document</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <Input
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="New document title"
+              onKeyDown={(e) => e.key === 'Enter' && handleRenameDocument()}
+            />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="secondary">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button onClick={handleRenameDocument}>
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
