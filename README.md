@@ -46,6 +46,7 @@
 
 ### Option 1: Run in Browser (if web-based)
 ```bash
+https://github.com/martinmwas254/inkwell.git
 cd inkwell
 npm install
 npm run dev
